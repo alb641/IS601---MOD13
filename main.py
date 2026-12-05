@@ -67,6 +67,15 @@ async def read_root(request: Request):
     """
     return templates.TemplateResponse(request, "index.html")
 
+@app.get("/register")
+async def register_page(request: Request):
+    return templates.TemplateResponse(request, "register.html")
+
+
+@app.get("/login")
+async def login_page(request: Request):
+    return templates.TemplateResponse(request, "login.html")
+
 @app.post("/add", response_model=OperationResponse, responses={400: {"model": ErrorResponse}})
 async def add_route(operation: OperationRequest):
     """

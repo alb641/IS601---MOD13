@@ -1,35 +1,37 @@
-# IS601 Module 12 — Assignment Reflection
+# IS601 Module 13 — Assignment Reflection
 
-**GitHub Repository:** https://github.com/alb641/IS601-MOD12
+**GitHub Repository:** https://github.com/alb641/IS601---MOD13
 
 ## Overview
 
-Module 12 focused on extending the FastAPI Calculator application by integrating JWT authentication with calculation BREAD operations. Building on the database functionality from previous modules, I worked on connecting user authentication to PostgreSQL so that each user could securely manage their own calculation records.
+Module 13 focused on extending the FastAPI Calculator application by adding JWT-based user registration and login functionality. Building on the database and authentication work from Module 12, I worked on connecting the registration and login process to PostgreSQL while ensuring passwords were securely hashed and user information was validated.
 
-This assignment helped me better understand how authentication, authorization, database persistence, and API endpoints work together in a backend application.
+This assignment helped me better understand how the frontend, backend, database, and authentication process work together in an application.
 
 ## Implementation and Testing
 
-I implemented user registration and login endpoints, JWT-based authentication, and protected calculation endpoints using FastAPI dependencies. The calculation functionality supports Browse, Read, Edit, Add, and Delete operations, allowing users to manage their saved calculations.
+I worked on adding browser-based registration and login pages using HTML and JavaScript. The registration page collects user information and performs client-side password validation before sending the information to the backend. The login page allows users to authenticate using their username or email and password.
 
-An important part of the implementation was connecting each calculation to its owner through a user ID. This allowed the application to filter records by the authenticated user rather than allowing unrestricted access to the database.
+On the backend, the existing registration and login API routes handle account creation and authentication. Passwords are hashed before being stored in PostgreSQL, and successful login returns a JWT access token. The login page stores that token in local storage.
 
-I also used Pydantic schemas for request validation, SQLAlchemy for database interactions, and pytest for automated testing. After troubleshooting the remaining issues, my final local test run resulted in **94 passing tests, 1 skipped test, and 0 failures**.
+I also added Playwright end-to-end tests to verify the registration and login process, including successful registration, incorrect login credentials, successful login, and rejection of a short password.
+
+My final local test run resulted in **96 passing tests, 1 skipped test, and 0 failures**, with 83% overall code coverage.
 
 ## Challenges Encountered
 
-One challenge I faced was getting JWT authentication to work properly in Swagger. I made changes so I could enter my login token and test the endpoints, but those changes caused five of my existing tests to fail. I had to update the code again so both Swagger and the tests would work.
+One important part of this assignment was making sure the new registration and login pages worked with the existing backend routes and database functionality without breaking the calculator features from previous modules.
 
-I also forgot that my test database was still named `module11_test_db` from the previous module. This caused 29 errors because the database didn't exist in my current PostgreSQL container. Once I created it, most of the errors disappeared.
+I also had to make sure the automated tests used the correct test database. My local development database and test database were separate, so I configured the environment variables before running the full test suite. This helped ensure that the tests were using the intended database rather than my regular development database.
 
-Lastly, I kept getting 404 errors in Swagger because I was using the example calculation ID instead of an actual database record. This taught me to pay closer attention to API responses when testing endpoints.
+Another part of the assignment involved configuring GitHub Actions to publish the Module 13 Docker image. Since this was a separate repository from Module 12, I had to add the Docker Hub username and access token as repository secrets so the workflow could authenticate when publishing the image.
 
 ## Reflection
 
-This module helped me better understand how authentication works beyond just logging in. I learned how to protect user information and make sure users can only access their own records.
+This module helped me understand how the different parts of an application connect. I learned more about how information moves from a browser form to a backend API, how the backend validates and stores that information, and how JWT authentication allows users to log in securely.
 
-I already know to pay attention to error codes and normally I would be overwhelmed by a bunch of failed errors but I'm glad this time I noticed it was just missing database. 
+I also became more comfortable using automated tests to check whether new changes affect existing functionality. Getting 96 tests to pass was a good way to verify that the new registration and login features worked alongside the previous calculator functionality.
 
-Overall, Module 12 helped me become more comfortable with JWT authentication, database operations, and troubleshooting. Moving forward, I want to be more careful with my database setup and check my configurations earlier to avoid unnecessary errors.
+Overall, Module 13 gave me more experience working with frontend forms, backend authentication, PostgreSQL, Playwright, and GitHub Actions. It also reinforced the importance of checking database configurations and testing changes before pushing them to GitHub.
 
-**GitHub Repository:** https://github.com/alb641/IS601-MOD12
+**GitHub Repository:** https://github.com/alb641/IS601-MOD13

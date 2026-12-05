@@ -1,57 +1,72 @@
-# IS601 Module 12 — FastAPI Calculator with JWT Authentication and Calculation BREAD
+# IS601 Module 13 — FastAPI JWT Registration and Login
 
 ## Project Overview
 
-Module 12 extends the FastAPI Calculator application by integrating JWT-based user authentication with PostgreSQL-backed calculation management. Users can register, log in, and perform Browse, Read, Edit, Add, and Delete (BREAD) operations on their calculations.
+Module 13 extends the FastAPI Calculator application by adding user registration and login functionality with JWT authentication. The application uses PostgreSQL to store user information and securely hashed passwords. Users can register through a browser interface, log in, and receive a JWT access token.
 
-The application uses SQLAlchemy for database persistence, Pydantic for data validation, and FastAPI dependencies to protect calculation endpoints. Each calculation is associated with a user, ensuring authenticated users can access and manage only their own records.
+This module builds on the existing database and authentication functionality from Module 12 by adding browser-based registration and login pages, client-side validation, and automated end-to-end testing.
 
 ## Technologies Used
 
 - Python 3.13 and FastAPI
 - PostgreSQL and SQLAlchemy
 - Pydantic
-- JWT authentication and HTTP Bearer security
+- JWT authentication
+- Password hashing with bcrypt
+- HTML and JavaScript
 - Docker and Docker Compose
-- pytest
+- pytest and Playwright
 - GitHub Actions CI/CD
 - Trivy security scanning
 
 ## Application Features
 
-### User Authentication
+### User Registration
 
-Users can register through `/users/register` and log in through `/users/login`. Successful authentication returns a JWT access token.
+Users can access the registration page at '/register'.
 
-Protected endpoints require a valid Bearer token. The application verifies the token, retrieves the associated user from PostgreSQL, and checks that the account is active.
+The registration form collects:
+- First name
+- Last name
+- Email
+- Username
+- Password
 
-### Calculation BREAD Operations
+Client-side validation checks that passwords contain at least six characters, an uppercase letter, a lowercase letter, and a number. The backend also validates registration data and securely hashes passwords before storing them in PostgreSQL.
 
-Operation --> HTTP Method --> Endpoint 
-Add | POST | `/calculations` |
-Browse | GET | `/calculations` |
-Read | GET | `/calculations/{calc_id}` |
-Edit | PUT | `/calculations/{calc_id}` |
-Delete | DELETE | `/calculations/{calc_id}` |
+The registration API endpoint is 'POST /users/register'.
 
-### User-Specific Data Access
+### User Login
 
-Each calculation contains a `user_id` that identifies its owner. Browse, Read, Edit, and Delete queries filter records using the authenticated user's ID.
+Users can access the login page at '/login'.
 
-Requests for nonexistent calculations or calculations that do not belong to the authenticated user return a 404 response.
+Users can log in using their username or email and password. Successful authentication returns a JWT access token, which the browser stores in local storage.
+
+The login API endpoint is 'POST /users/login'.
+
+Incorrect login credentials return an HTTP 401 response.
+
+### Existing Calculator Functionality
+
+The application retains its existing calculator functionality and calculation BREAD operations:
+
+- Add
+- Browse
+- Read
+- Edit
+- Delete
 
 ### PostgreSQL Persistence
 
-SQLAlchemy models represent users and calculations, while PostgreSQL stores account information, calculation operands, operation types, and results.
+SQLAlchemy models manage user and calculation records, while PostgreSQL stores application data. Passwords are hashed rather than stored as plain text.
 
 ## Installation and Setup
 
 ### 1. Clone the Repository
 
-```bash
-git clone https://github.com/alb641/IS601-MOD12.git
-cd IS601-MOD12
-```
+git clone https://github.com/alb641/IS601-MOD13.git
+cd IS601-MOD13
+
 
 ### 2. Create a Virtual Environment
 
@@ -70,7 +85,7 @@ pip install -r requirements.txt
 
 ### 4. Configure Environment Variables
 
-Configure `DATABASE_URL`, `TEST_DATABASE_URL`, and `SECRET_KEY` as appropriate for the local environment. Keep secrets out of version control.
+Configure `DATABASE_URL`, `TEST_DATABASE_URL`, and `SECRET_KEY` for your local environment. Keep `.env` and all secret values out of version control.
 
 ### 5. Start PostgreSQL
 
@@ -84,32 +99,24 @@ docker compose up -d db
 python -m uvicorn main:app --reload
 ```
 
-**Application:** http://127.0.0.1:8000  
+**Application:** http://127.0.0.1:8000
+
+**Registration:** http://127.0.0.1:8000/register
+
+**Login:** http://127.0.0.1:8000/login
+
 **Swagger API Documentation:** http://127.0.0.1:8000/docs
-
-## Using the API
-
-1. Register an account using `POST /users/register`.
-2. Log in using `POST /users/login`.
-3. Copy the returned JWT access token.
-4. Click Authorize in Swagger and enter the token.
-5. Create, browse, read, update, or delete calculations.
-
-Example calculation request:
-
-```json
-{
-  "a": 10,
-  "b": 5,
-  "type": "Add"
-}
-```
-
-The calculated result is `15`.
 
 ## Automated Testing
 
-The project includes automated tests covering application functionality, database persistence, authentication, and calculation behavior.
+The project uses pytest and Playwright for automated testing.
+
+End-to-end tests cover:
+- Existing calculator functionality
+- Successful user registration
+- Incorrect login credentials
+- Successful login and JWT token storage
+- Client-side rejection of short passwords
 
 Run the complete test suite:
 
@@ -117,16 +124,16 @@ Run the complete test suite:
 python -m pytest -q
 ```
 
-**Latest confirmed local result: 94 passed, 1 skipped, 0 failed.**
+**Latest confirmed local result: 96 passed, 1 skipped, 0 failed.**
 
 ## Docker and CI/CD
 
-Docker provides a consistent containerized application environment. Docker Compose supports the PostgreSQL database service.
+Docker and Docker Compose provide a containerized application and PostgreSQL environment.
 
-GitHub Actions automates testing, Docker image building, Trivy security scanning, and Docker Hub publishing.
+GitHub Actions automates dependency installation, testing, security scanning with Trivy, and Docker image publishing to Docker Hub when the workflow succeeds.
 
-**DockerHub Link:** [https://hub.docker.com/repository/docker/aliyahb4/is601-mod12/general]
+**Docker Hub:** https://hub.docker.com/r/aliyahb4/is601-mod13
 
 ## Repository
 
-**GitHub:** [https://github.com/alb641/IS601-MOD12] 
+**GitHub:** https://github.com/alb641/IS601-MOD13

@@ -1,5 +1,5 @@
 # tests/e2e/test_e2e.py
-
+from uuid import uuid4
 import pytest  # Import the pytest framework for writing and running tests
 from playwright.sync_api import expect
 
@@ -74,4 +74,80 @@ def test_calculator_divide_by_zero(page, fastapi_server):
     expect(page.locator('#result')).to_have_text(
         'Error: Cannot divide by zero!',
         timeout=10000
+    )
+
+@pytest.mark.e2e
+def test_register_and_login_flow(page, fastapi_server, setup_test_database):
+    """Test registration, incorrect login, and successful login."""
+
+    user_id = uuid4().hex[:10]
+    username = f"testuser{user_id}"
+    email = f"{username}@example.com"
+    password = "SecurePass123"
+
+    # Open registration page
+    page.goto("http://127.0.0.1:8000/register")
+    expect(page.locator("h1")).to_have_text("Create Account")
+
+    # Complete registration form
+    page.fill("#first_name", "Test")
+    page.fill("#last_name", "User")
+    page.fill("#email", email)
+    page.fill("#username", username)
+    page.fill("#password", password)
+    page.click('button[type="submit"]')
+
+    # Confirm registration
+    expect(page.locator("#message")).to_contain_text(
+        "Registration successful",
+        timeout=10000
+    )
+
+    # Open login page
+    page.goto("http://127.0.0.1:8000/login")
+
+    # Incorrect password should be rejected
+    page.fill("#username", username)
+    page.fill("#password", "WrongPass123")
+    page.click('button[type="submit"]')
+
+    expect(page.locator("#message")).to_contain_text(
+        "Invalid username or password",
+        timeout=10000
+    )
+
+    # Correct password should work
+    page.fill("#password", password)
+    page.click('button[type="submit"]')
+
+    expect(page.locator("#message")).to_have_text(
+        "Login successful!",
+        timeout=10000
+    )
+
+    # Confirm JWT was saved in browser storage
+    token = page.evaluate("localStorage.getItem('access_token')")
+    assert token is not None
+    assert len(token) > 0
+
+
+@pytest.mark.e2e
+def test_registration_rejects_short_password(
+    page, fastapi_server, setup_test_database
+):
+    """Test that the registration page rejects a short password."""
+
+    page.goto("http://127.0.0.1:8000/register")
+
+    page.fill("#first_name", "Test")
+    page.fill("#last_name", "User")
+    page.fill("#email", "shortpassword@example.com")
+    page.fill("#username", "shortpassworduser")
+    page.fill("#password", "Ab1")
+
+    page.click('button[type="submit"]')
+
+    expect(page.locator("#message")).to_contain_text(
+        "Password must be at least 6 characters",
+        timeout=5000
     )
